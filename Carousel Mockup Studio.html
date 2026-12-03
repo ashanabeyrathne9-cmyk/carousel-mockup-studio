@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carousel Mockup Studio</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Base Reset
+       ========================================================================== */
+    :root {
+      --ratio: 1;
+      --bg-page: #f4f5f7;
+      --bg-card: #ffffff;
+      --border-subtle: #e0e3e8;
+      --border-input: #d5d9e0;
+      --navy-primary: #192b49;
+      --navy-hover: #243b63;
+      --forest-green: #45765e;
+      --text-main: #172033;
+      --text-muted: #667085;
+      --ig-blue: #0095f6;
+      --ig-red: #ed4956;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. Header & Main Workspace Layout
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 22px 5%;
+    }
+
+    .header-inner {
+      max-width: 1500px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-title p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 28px 5% 48px;
+      flex: 1;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-input);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #e9edf5;
+    }
+
+    .btn-primary {
+      background: var(--navy-primary);
+      border-color: var(--navy-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .select-control {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-input);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .select-control:hover {
+      background: #f9fafb;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       3. Toolbar & Progress Bar
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .progress-wrap {
+      min-width: 230px;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .progress-meta strong {
+      font-weight: 600;
+    }
+
+    .progress-meta span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e5e9ef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--forest-green);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       4. Campaign Overview Grid
+       ========================================================================== */
+    .overview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .carousel-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .group-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .group-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .group-header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card-slot {
+      min-width: 0;
+    }
+
+    .card-frame {
+      aspect-ratio: var(--ratio, 1);
+      background: #f0f2f6;
+      border: 2px dashed #ccd2dc;
+      border-radius: 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, outline-color 0.15s ease;
+    }
+
+    .card-frame:hover {
+      border-color: #9aa5b8;
+    }
+
+    .card-frame.filled {
+      border: 0;
+      background: #e8ebef;
+    }
+
+    .card-frame.drag-over {
+      outline: 3px solid #5275c7;
+      outline-offset: -3px;
+      background: #eef3ff;
+    }
+
+    .card-frame.dragging {
+      opacity: 0.55;
+    }
+
+    .card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    .card-placeholder {
+      text-align: center;
+      color: #778195;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .card-placeholder .plus {
+      display: block;
+      font-size: 28px;
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .card-placeholder .label {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-foot-label {
+      font-weight: 500;
+    }
+
+    .card-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       5. Mobile Phone Preview Mode ("Swipe and Show")
+       ========================================================================== */
+    .mobile-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 28px;
+    }
+
+    .carousel-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-input);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e9edf5;
+    }
+
+    .tab-btn.active {
+      background: var(--navy-primary);
+      border-color: var(--navy-primary);
+      color: #ffffff;
+    }
+
+    .preview-meta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ratio-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #f0f2f6;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Smartphone Hardware Frame */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 24px;
+    }
+
+    .phone-hardware {
+      position: relative;
+      width: 399px; /* 375px screen + 12px bezel each side */
+      max-width: 100%;
+      background: linear-gradient(145deg, #2b2e35 0%, #14161a 45%, #1d2026 100%);
+      border-radius: 52px;
+      padding: 12px;
+      box-shadow:
+        0 30px 65px -15px rgba(15, 23, 42, 0.35),
+        0 10px 24px -8px rgba(15, 23, 42, 0.2),
+        inset 0 0 0 2px #444954,
+        inset 0 0 0 4px #0e1014;
+    }
+
+    /* Side Hardware Buttons */
+    .hw-btn {
+      position: absolute;
+      background: linear-gradient(180deg, #3b404b, #23262d);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .hw-mute { left: -3px; top: 110px; width: 3px; height: 28px; }
+    .hw-vol-up { left: -3px; top: 158px; width: 3px; height: 52px; }
+    .hw-vol-down { left: -3px; top: 222px; width: 3px; height: 52px; }
+    .hw-power { right: -3px; top: 174px; width: 3px; height: 74px; }
+
+    /* Phone Screen */
+    .phone-screen {
+      background: #ffffff;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 760px;
+      max-height: 82vh;
+      position: relative;
+    }
+
+    /* Top Status Bar + Dynamic Island */
+    .phone-status-bar {
+      height: 46px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      position: relative;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 104px;
+      height: 26px;
+      background: #0b0c0e;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+    }
+
+    .island-camera {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a3b5c 0%, #0d1321 65%, #000 100%);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #111827;
+    }
+
+    /* Social App Top Nav Bar */
+    .app-top-nav {
+      height: 44px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #efefef;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .app-nav-btn {
+      background: none;
+      border: 0;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .app-nav-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .app-nav-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    /* Scrollable Post Feed Area */
+    .phone-feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .phone-feed-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .phone-feed-scroll::-webkit-scrollbar-thumb {
+      background: #d5d9e0;
+      border-radius: 4px;
+    }
+
+    /* Post Profile Header */
+    .post-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: var(--navy-primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-btn:hover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .author-meta {
+      min-width: 0;
+    }
+
+    .editable-inline {
+      outline: none;
+      border-radius: 4px;
+      padding: 0 2px;
+      margin: 0 -2px;
+    }
+
+    .editable-inline:focus {
+      background: #eef3ff;
+      box-shadow: 0 0 0 1px #5275c7;
+    }
+
+    .author-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .author-sub {
+      font-size: 11px;
+      color: #6b7280;
+      line-height: 1.25;
+    }
+
+    /* True Swipeable Carousel Viewport & Track */
+    .swipe-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: var(--ratio, 1);
+      background: #f0f2f6;
+      overflow: hidden;
+      touch-action: pan-y; /* Allows vertical scroll on mobile while capturing horizontal swipe */
+      user-select: none;
+      cursor: grab;
+    }
+
+    .swipe-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .swipe-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .swipe-track.is-animating {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: #e8ebef;
+      overflow: hidden;
+    }
+
+    .swipe-slide.is-empty {
+      background: #f3f4f6;
+    }
+
+    .swipe-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      display: block;
+    }
+
+    .slide-empty-prompt {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .slide-empty-prompt .plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px dashed #9ca3af;
+      font-size: 24px;
+      font-weight: 300;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .slide-empty-prompt .title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .slide-empty-prompt .hint {
+      display: block;
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    /* Floating Slide Counter Pill */
+    .slide-counter-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    /* Desktop Hover Chevrons */
+    .swipe-chevron {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.88);
+      color: #111827;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.18s ease, background-color 0.15s ease;
+    }
+
+    .swipe-viewport:hover .swipe-chevron {
+      opacity: 1;
+    }
+
+    .swipe-chevron:hover {
+      background: #ffffff;
+    }
+
+    .swipe-chevron.prev { left: 10px; }
+    .swipe-chevron.next { right: 10px; }
+
+    /* Double-Tap Animated Heart Overlay */
+    .heart-burst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+      opacity: 0;
+    }
+
+    .heart-burst.pop {
+      animation: heartPop 0.85s cubic-bezier(0.17, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes heartPop {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+      20%  { opacity: 0.96; transform: translate(-50%, -50%) scale(1.15); }
+      40%  { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+      70%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+    }
+
+    /* Engagement Row */
+    .engagement-row {
+      padding: 10px 14px 6px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .eng-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .eng-right {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      background: none;
+      border: 0;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      opacity: 0.65;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.88);
+    }
+
+    .pagination-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .dot-btn {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dot-btn.active {
+      background: var(--ig-blue);
+      transform: scale(1.2);
+    }
+
+    /* Post Footer (Likes, Caption, Timestamp) */
+    .post-footer {
+      padding: 2px 14px 18px;
+    }
+
+    .likes-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 6px;
+    }
+
+    .caption-line {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .caption-handle {
+      font-weight: 700;
+      margin-right: 5px;
+    }
+
+    .caption-text {
+      display: inline;
+    }
+
+    .post-timestamp {
+      margin: 8px 0 0;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #9ca3af;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Social App Tab Bar & Home Indicator */
+    .app-bottom-bar {
+      border-top: 1px solid #efefef;
+      background: #ffffff;
+      flex-shrink: 0;
+      padding: 8px 18px 6px;
+    }
+
+    .app-tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #111827;
+    }
+
+    .home-indicator {
+      width: 126px;
+      height: 4px;
+      border-radius: 999px;
+      background: #111827;
+      margin: 12px auto 2px;
+      opacity: 0.85;
+    }
+
+    .phone-tip {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Footer Note */
+    .footer-note {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. Custom Confirmation Modal
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      max-width: 390px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-card p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    /* ==========================================================================
+       7. Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .carousel-group {
+        padding: 16px;
+      }
+      .workspace {
+        padding: 20px 3.5% 40px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .phone-hardware {
+        width: 100%;
+        border-radius: 38px;
+        padding: 9px;
+      }
+      .phone-screen {
+        border-radius: 30px;
+      }
+      .hw-btn {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       8. Print / Save PDF Layout
+       ========================================================================== */
+    @media print {
+      .app-header,
+      #toolbar,
+      .group-actions,
+      .card-foot-actions,
+      #mobile-view,
+      #footer-note,
+      #confirm-modal,
+      .no-print {
+        display: none !important;
+      }
+
+      #overview-view {
+        display: flex !important;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      .workspace {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .carousel-group {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 0 !important;
+        padding: 10px 0 !important;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <h1>Carousel Mockup Studio</h1>
+        <p>Campaign workspace &middot; 5 carousels &middot; 20 image cards</p>
+      </div>
+      <div class="action-row">
+        <button id="btn-bulk-upload" type="button" class="btn btn-primary">Upload images</button>
+        <button id="btn-print" type="button" class="btn">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Toolbar -->
+    <div id="toolbar" class="toolbar">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <strong id="upload-count">0 / 20 images uploaded</strong>
+          <span id="upload-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <select id="aspect-ratio" class="select-control" aria-label="Aspect Ratio">
+          <option value="1">Square &middot; 1:1</option>
+          <option value="4/5">Portrait &middot; 4:5</option>
+          <option value="9/16">Story &middot; 9:16</option>
+        </select>
+        <button id="btn-toggle-mode" type="button" class="btn">Mobile preview</button>
+        <button id="btn-clear-all" type="button" class="btn btn-danger-outline">Clear all</button>
+      </div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="input-bulk" accept="image/*" multiple class="hidden" />
+    <input type="file" id="input-single" accept="image/*" multiple class="hidden" />
+    <input type="file" id="input-group" accept="image/*" multiple class="hidden" />
+    <input type="file" id="input-avatar" accept="image/*" class="hidden" />
+
+    <!-- Campaign Overview Mode -->
+    <div id="overview-view" class="overview-list"></div>
+
+    <!-- Mobile Phone Preview Mode ("Swipe and Show") -->
+    <div id="mobile-view" class="hidden">
+      <!-- Top Switcher Bar -->
+      <div class="mobile-preview-bar">
+        <div id="carousel-tabs" class="carousel-tabs"></div>
+        <div class="preview-meta-actions">
+          <span id="preview-ratio-badge" class="ratio-pill">Square &middot; 1:1</span>
+          <button id="btn-upload-active-group" type="button" class="btn btn-sm">Upload 4 cards to this carousel</button>
+        </div>
+      </div>
+
+      <!-- Smartphone Hardware Stage -->
+      <div class="phone-stage">
+        <div class="phone-hardware">
+          <!-- Side Buttons -->
+          <span class="hw-btn hw-mute" aria-hidden="true"></span>
+          <span class="hw-btn hw-vol-up" aria-hidden="true"></span>
+          <span class="hw-btn hw-vol-down" aria-hidden="true"></span>
+          <span class="hw-btn hw-power" aria-hidden="true"></span>
+
+          <div class="phone-screen">
+            <!-- Status Bar & Dynamic Island -->
+            <div class="phone-status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island" aria-hidden="true">
+                <span class="island-camera"></span>
+              </div>
+              <div class="status-icons" aria-hidden="true">
+                <!-- Cellular Signal -->
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+                  <rect x="0" y="7" width="2.5" height="4" rx="0.8" />
+                  <rect x="4" y="5" width="2.5" height="6" rx="0.8" />
+                  <rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8" />
+                  <rect x="12" y="0" width="2.5" height="11" rx="0.8" />
+                </svg>
+                <!-- Wi-Fi -->
+                <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M1.5 4.2C5.2 0.8 10.8 0.8 14.5 4.2" />
+                  <path d="M4.2 6.8C6.4 4.8 9.6 4.8 11.8 6.8" />
+                  <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none" />
+                </svg>
+                <!-- Battery -->
+                <svg width="24" height="11" viewBox="0 0 25 12" fill="none">
+                  <rect x="0.75" y="1" width="20.5" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3" />
+                  <rect x="2.5" y="2.75" width="17" height="6.5" rx="1.2" fill="currentColor" />
+                  <path d="M23 4.2V7.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Social App Top Navigation -->
+            <div class="app-top-nav">
+              <button id="btn-app-back" type="button" class="app-nav-btn" title="Back to Campaign overview" aria-label="Back to overview">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <span class="app-nav-title">Posts</span>
+              <button type="button" class="app-nav-btn" aria-label="Notifications">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Scrollable Mobile Post Content -->
+            <div class="phone-feed-scroll">
+              <!-- Profile Header -->
+              <div class="post-header">
+                <div class="post-author">
+                  <button id="btn-brand-avatar" type="button" class="avatar-btn" title="Click to upload brand logo">Y</button>
+                  <div class="author-meta">
+                    <div id="brand-name" class="author-name editable-inline" contenteditable="true" spellcheck="false" title="Click to edit brand name">Your brand</div>
+                    <div id="brand-sub" class="author-sub editable-inline" contenteditable="true" spellcheck="false" title="Click to edit subtitle or location">Sponsored</div>
+                  </div>
+                </div>
+                <button type="button" class="app-nav-btn" aria-label="More options">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="5" cy="12" r="1.8" />
+                    <circle cx="12" cy="12" r="1.8" />
+                    <circle cx="19" cy="12" r="1.8" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Swipeable Carousel Media Area -->
+              <div id="swipe-viewport" class="swipe-viewport">
+                <div id="swipe-track" class="swipe-track is-animating"></div>
+
+                <!-- Live Slide Counter Pill -->
+                <div id="slide-counter-pill" class="slide-counter-pill">1/4</div>
+
+                <!-- Desktop Hover Chevrons -->
+                <button id="btn-swipe-prev" type="button" class="swipe-chevron prev" aria-label="Previous slide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                </button>
+                <button id="btn-swipe-next" type="button" class="swipe-chevron next" aria-label="Next slide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+
+                <!-- Double-Tap Animated White Heart -->
+                <div id="heart-burst" class="heart-burst" aria-hidden="true">
+                  <svg width="84" height="84" viewBox="0 0 24 24" fill="#ffffff">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Engagement Row -->
+              <div class="engagement-row">
+                <div class="eng-left">
+                  <button id="btn-like" type="button" class="icon-btn" aria-label="Like post">
+                    <svg id="icon-like" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn" aria-label="Comment">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn" aria-label="Share">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="22" y1="2" x2="11" y2="13" />
+                      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Pagination Dots -->
+                <div id="pagination-dots" class="pagination-dots"></div>
+
+                <div class="eng-right">
+                  <button id="btn-bookmark" type="button" class="icon-btn" aria-label="Save post">
+                    <svg id="icon-bookmark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Post Footer -->
+              <div class="post-footer">
+                <p id="likes-count" class="likes-count">1,248 likes</p>
+                <div class="caption-line">
+                  <span id="caption-handle" class="caption-handle">yourbrand</span>
+                  <span id="social-caption" class="caption-text editable-inline" contenteditable="true" title="Click to edit campaign caption">Add your campaign caption here.</span>
+                </div>
+                <p class="post-timestamp">JUST NOW</p>
+              </div>
+            </div>
+
+            <!-- Bottom Social App Tab Bar -->
+            <div class="app-bottom-bar" aria-hidden="true">
+              <div class="app-tabs-row">
+                <!-- Home -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3l9 8h-2.5v9.5a.5.5 0 0 1-.5.5h-4.5v-6h-3v6H6a.5.5 0 0 1-.5-.5V11H3l9-8z" />
+                </svg>
+                <!-- Search -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                </svg>
+                <!-- Add -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+                <!-- Video / Reels -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+                </svg>
+                <!-- Profile -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c1.5-4 14.5-4 16 0" />
+                </svg>
+              </div>
+              <div class="home-indicator"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="phone-tip">Drag or swipe horizontally on the screen to flip cards &middot; Double-tap a photo to like &middot; Click avatar, brand, or caption to edit</p>
+      </div>
+    </div>
+
+    <!-- Footer Note -->
+    <p id="footer-note" class="footer-note">
+      Images stay in this browser session. Drag cards to reorder, or drop image files onto any card. Print the overview to save a shareable PDF.
+    </p>
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Clear all images?</h3>
+      <p>This will remove all uploaded images across all 5 carousels. This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-clear" type="button" class="btn">Cancel</button>
+        <button id="btn-confirm-clear" type="button" class="btn btn-danger">Remove all</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Carousel Mockup Studio — Application State & Logic
+     */
+    const TOTAL_GROUPS = 5;
+    const CARDS_PER_GROUP = 4;
+    const TOTAL_SLOTS = TOTAL_GROUPS * CARDS_PER_GROUP;
+
+    const RATIO_LABELS = {
+      "1": "Square · 1:1",
+      "4/5": "Portrait · 4:5",
+      "9/16": "Story · 9:16"
+    };
+
+    const state = {
+      cards: Array(TOTAL_SLOTS).fill(null), // { url, name } | null
+      captions: Array(TOTAL_GROUPS).fill("Add your campaign caption here."),
+      baseLikes: [1248, 864, 1592, 930, 2104],
+      likes: Array(TOTAL_GROUPS).fill(false),
+      bookmarks: Array(TOTAL_GROUPS).fill(false),
+      brandName: "Your brand",
+      brandLogoUrl: null,
+      isPreviewMode: false,
+      activeGroup: 0,
+      activeSlide: 0,
+      targetSlot: 0,
+      targetGroup: 0,
+      dragSourceIndex: -1
+    };
+
+    // DOM References
+    const el = {
+      overviewView: document.getElementById("overview-view"),
+      mobileView: document.getElementById("mobile-view"),
+      uploadCount: document.getElementById("upload-count"),
+      uploadPercent: document.getElementById("upload-percent"),
+      progressBar: document.getElementById("progress-bar"),
+      aspectRatio: document.getElementById("aspect-ratio"),
+      previewRatioBadge: document.getElementById("preview-ratio-badge"),
+      btnBulkUpload: document.getElementById("btn-bulk-upload"),
+      btnPrint: document.getElementById("btn-print"),
+      btnToggleMode: document.getElementById("btn-toggle-mode"),
+      btnClearAll: document.getElementById("btn-clear-all"),
+      btnUploadActiveGroup: document.getElementById("btn-upload-active-group"),
+      btnAppBack: document.getElementById("btn-app-back"),
+      inputBulk: document.getElementById("input-bulk"),
+      inputSingle: document.getElementById("input-single"),
+      inputGroup: document.getElementById("input-group"),
+      inputAvatar: document.getElementById("input-avatar"),
+      carouselTabs: document.getElementById("carousel-tabs"),
+      swipeViewport: document.getElementById("swipe-viewport"),
+      swipeTrack: document.getElementById("swipe-track"),
+      slideCounterPill: document.getElementById("slide-counter-pill"),
+      btnSwipePrev: document.getElementById("btn-swipe-prev"),
+      btnSwipeNext: document.getElementById("btn-swipe-next"),
+      heartBurst: document.getElementById("heart-burst"),
+      paginationDots: document.getElementById("pagination-dots"),
+      btnLike: document.getElementById("btn-like"),
+      iconLike: document.getElementById("icon-like"),
+      btnBookmark: document.getElementById("btn-bookmark"),
+      iconBookmark: document.getElementById("icon-bookmark"),
+      likesCount: document.getElementById("likes-count"),
+      brandAvatar: document.getElementById("btn-brand-avatar"),
+      brandName: document.getElementById("brand-name"),
+      captionHandle: document.getElementById("caption-handle"),
+      socialCaption: document.getElementById("social-caption"),
+      confirmModal: document.getElementById("confirm-modal"),
+      btnCancelClear: document.getElementById("btn-cancel-clear"),
+      btnConfirmClear: document.getElementById("btn-confirm-clear")
+    };
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function formatHandle(name) {
+      const cleaned = (name || "yourbrand").toLowerCase().replace(/[^a-z0-9._]/g, "");
+      return cleaned || "yourbrand";
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadFilesIntoSlots(fileList, slotIndices) {
+      const imageFiles = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+      if (!imageFiles.length || !slotIndices.length) return;
+
+      const count = Math.min(imageFiles.length, slotIndices.length);
+      for (let i = 0; i < count; i++) {
+        try {
+          const url = await readFileAsDataURL(imageFiles[i]);
+          state.cards[slotIndices[i]] = { url, name: imageFiles[i].name };
+        } catch (err) {
+          console.error("Error reading image:", err);
+        }
+      }
+      render();
+    }
+
+    function pickSlot(slotIndex) {
+      state.targetSlot = slotIndex;
+      el.inputSingle.click();
+    }
+
+    function pickGroup(groupIndex) {
+      state.targetGroup = groupIndex;
+      el.inputGroup.click();
+    }
+
+    /* ========================================================================
+       Overview Rendering
+       ======================================================================== */
+    function createOverviewCardFrame(slotIndex) {
+      const cardData = state.cards[slotIndex];
+      const frame = document.createElement("div");
+      frame.className = "card-frame" + (cardData ? " filled" : "");
+
+      if (cardData) {
+        const img = document.createElement("img");
+        img.src = cardData.url;
+        img.alt = `Card ${pad((slotIndex % CARDS_PER_GROUP) + 1)}`;
+        frame.appendChild(img);
+
+        frame.draggable = true;
+        frame.addEventListener("dragstart", (e) => {
+          state.dragSourceIndex = slotIndex;
+          e.dataTransfer.setData("text/plain", String(slotIndex));
+          e.dataTransfer.effectAllowed = "move";
+          frame.classList.add("dragging");
+        });
+        frame.addEventListener("dragend", () => {
+          state.dragSourceIndex = -1;
+          frame.classList.remove("dragging");
+        });
+      } else {
+        frame.innerHTML = `
+          <div class="card-placeholder">
+            <span class="plus">+</span>
+            <span class="label">Upload card ${pad((slotIndex % CARDS_PER_GROUP) + 1)}</span>
+          </div>
+        `;
+      }
+
+      frame.addEventListener("click", () => pickSlot(slotIndex));
+
+      frame.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        frame.classList.add("drag-over");
+      });
+
+      frame.addEventListener("dragleave", () => {
+        frame.classList.remove("drag-over");
+      });
+
+      frame.addEventListener("drop", (e) => {
+        e.preventDefault();
+        frame.classList.remove("drag-over");
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const remaining = Array.from({ length: TOTAL_SLOTS - slotIndex }, (_, j) => slotIndex + j);
+          loadFilesIntoSlots(e.dataTransfer.files, remaining);
+        } else if (state.dragSourceIndex >= 0 && state.dragSourceIndex !== slotIndex) {
+          const temp = state.cards[slotIndex];
+          state.cards[slotIndex] = state.cards[state.dragSourceIndex];
+          state.cards[state.dragSourceIndex] = temp;
+          state.dragSourceIndex = -1;
+          render();
+        }
+      });
+
+      return frame;
+    }
+
+    function renderOverview() {
+      el.overviewView.innerHTML = "";
+
+      for (let g = 0; g < TOTAL_GROUPS; g++) {
+        const start = g * CARDS_PER_GROUP;
+        const ready = state.cards.slice(start, start + CARDS_PER_GROUP).filter(Boolean).length;
+
+        const section = document.createElement("section");
+        section.className = "carousel-group";
+
+        const header = document.createElement("div");
+        header.className = "group-header";
+        header.innerHTML = `
+          <div>
+            <h2>Carousel ${pad(g + 1)}</h2>
+            <p>${ready} of ${CARDS_PER_GROUP} cards ready</p>
+          </div>
+          <div class="group-actions action-row">
+            <button type="button" class="btn btn-sm" data-upload-group="${g}">Upload 4 cards</button>
+            <button type="button" class="btn btn-sm" data-preview-group="${g}">Preview &rsaquo;</button>
+          </div>
+        `;
+
+        header.querySelector("[data-upload-group]").addEventListener("click", () => pickGroup(g));
+        header.querySelector("[data-preview-group]").addEventListener("click", () => openMobilePreview(g));
+
+        const grid = document.createElement("div");
+        grid.className = "cards-grid";
+
+        for (let c = 0; c < CARDS_PER_GROUP; c++) {
+          const slotIndex = start + c;
+          const hasImage = Boolean(state.cards[slotIndex]);
+
+          const slot = document.createElement("div");
+          slot.className = "card-slot";
+          slot.appendChild(createOverviewCardFrame(slotIndex));
+
+          const foot = document.createElement("div");
+          foot.className = "card-foot";
+
+          const label = document.createElement("span");
+          label.className = "card-foot-label";
+          label.textContent = `Card ${pad(c + 1)}`;
+
+          const actions = document.createElement("div");
+          actions.className = "card-foot-actions";
+
+          const btnAdd = document.createElement("button");
+          btnAdd.type = "button";
+          btnAdd.className = "btn btn-sm";
+          btnAdd.textContent = hasImage ? "Replace" : "Add";
+          btnAdd.addEventListener("click", () => pickSlot(slotIndex));
+          actions.appendChild(btnAdd);
+
+          if (hasImage) {
+            const btnRemove = document.createElement("button");
+            btnRemove.type = "button";
+            btnRemove.className = "btn btn-sm btn-danger-outline";
+            btnRemove.textContent = "Remove";
+            btnRemove.addEventListener("click", () => {
+              state.cards[slotIndex] = null;
+              render();
+            });
+            actions.appendChild(btnRemove);
+          }
+
+          foot.appendChild(label);
+          foot.appendChild(actions);
+          slot.appendChild(foot);
+          grid.appendChild(slot);
+        }
+
+        section.appendChild(header);
+        section.appendChild(grid);
+        el.overviewView.appendChild(section);
+      }
+    }
+
+    /* ========================================================================
+       Mobile Preview & True Swipe-and-Show Track Rendering
+       ======================================================================== */
+    function updateTrackPosition(animate = true, dragOffsetPx = 0) {
+      el.swipeTrack.classList.toggle("is-animating", animate);
+      const basePercent = -(state.activeSlide * 100);
+      el.swipeTrack.style.transform = `translate3d(calc(${basePercent}% + ${dragOffsetPx}px), 0, 0)`;
+    }
+
+    function updateSlideUI() {
+      el.slideCounterPill.textContent = `${state.activeSlide + 1}/${CARDS_PER_GROUP}`;
+      el.btnSwipePrev.classList.toggle("hidden", state.activeSlide === 0);
+      el.btnSwipeNext.classList.toggle("hidden", state.activeSlide === CARDS_PER_GROUP - 1);
+
+      const dots = el.paginationDots.querySelectorAll(".dot-btn");
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === state.activeSlide);
+      });
+    }
+
+    function goToSlide(index, animate = true) {
+      const clamped = Math.max(0, Math.min(CARDS_PER_GROUP - 1, index));
+      state.activeSlide = clamped;
+      updateTrackPosition(animate, 0);
+      updateSlideUI();
+    }
+
+    function renderBrandAvatar() {
+      if (state.brandLogoUrl) {
+        el.brandAvatar.innerHTML = `<img src="${state.brandLogoUrl}" alt="Brand logo" />`;
+      } else {
+        const initial = (state.brandName || "Y").trim().charAt(0).toUpperCase() || "B";
+        el.brandAvatar.textContent = initial;
+      }
+    }
+
+    function renderEngagement() {
+      const g = state.activeGroup;
+      const liked = state.likes[g];
+      const bookmarked = state.bookmarks[g];
+      const totalLikes = state.baseLikes[g] + (liked ? 1 : 0);
+
+      el.likesCount.textContent = `${totalLikes.toLocaleString()} likes`;
+
+      el.iconLike.setAttribute("fill", liked ? "#ed4956" : "none");
+      el.iconLike.setAttribute("stroke", liked ? "#ed4956" : "currentColor");
+
+      el.iconBookmark.setAttribute("fill", bookmarked ? "#111827" : "none");
+    }
+
+    function triggerHeartBurst() {
+      el.heartBurst.classList.remove("pop");
+      void el.heartBurst.offsetWidth; // Force reflow to restart animation
+      el.heartBurst.classList.add("pop");
+    }
+
+    function renderMobilePreview() {
+      // Carousel 01-05 Tabs
+      el.carouselTabs.innerHTML = "";
+      for (let g = 0; g < TOTAL_GROUPS; g++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (g === state.activeGroup ? " active" : "");
+        btn.textContent = `Carousel ${pad(g + 1)}`;
+        btn.addEventListener("click", () => {
+          state.activeGroup = g;
+          state.activeSlide = 0;
+          renderMobilePreview();
+        });
+        el.carouselTabs.appendChild(btn);
+      }
+
+      // Build all 4 slides side-by-side in the horizontal flex track
+      el.swipeTrack.innerHTML = "";
+      const startSlot = state.activeGroup * CARDS_PER_GROUP;
+
+      for (let i = 0; i < CARDS_PER_GROUP; i++) {
+        const slotIndex = startSlot + i;
+        const cardData = state.cards[slotIndex];
+
+        const slide = document.createElement("div");
+        slide.className = "swipe-slide" + (cardData ? "" : " is-empty");
+        slide.dataset.slotIndex = String(slotIndex);
+
+        if (cardData) {
+          const img = document.createElement("img");
+          img.src = cardData.url;
+          img.alt = `Carousel ${pad(state.activeGroup + 1)} Slide ${i + 1}`;
+          slide.appendChild(img);
+        } else {
+          slide.innerHTML = `
+            <div class="slide-empty-prompt">
+              <span class="plus">+</span>
+              <span class="title">Slide ${i + 1} of ${CARDS_PER_GROUP}</span>
+              <span class="hint">Tap to upload image</span>
+            </div>
+          `;
+        }
+
+        el.swipeTrack.appendChild(slide);
+      }
+
+      // Pagination Dots
+      el.paginationDots.innerHTML = "";
+      for (let i = 0; i < CARDS_PER_GROUP; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot-btn" + (i === state.activeSlide ? " active" : "");
+        dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+        dot.addEventListener("click", () => goToSlide(i, true));
+        el.paginationDots.appendChild(dot);
+      }
+
+      // Caption & Handle
+      el.captionHandle.textContent = formatHandle(state.brandName);
+      if (document.activeElement !== el.socialCaption) {
+        el.socialCaption.textContent = state.captions[state.activeGroup];
+      }
+
+      renderBrandAvatar();
+      renderEngagement();
+      updateTrackPosition(false, 0);
+      updateSlideUI();
+    }
+
+    function render() {
+      const uploaded = state.cards.filter(Boolean).length;
+      const pct = Math.round((uploaded / TOTAL_SLOTS) * 100);
+
+      el.uploadCount.textContent = `${uploaded} / ${TOTAL_SLOTS} images uploaded`;
+      el.uploadPercent.textContent = `${pct}%`;
+      el.progressBar.style.width = `${pct}%`;
+
+      el.overviewView.classList.toggle("hidden", state.isPreviewMode);
+      el.mobileView.classList.toggle("hidden", !state.isPreviewMode);
+      el.btnToggleMode.textContent = state.isPreviewMode ? "Campaign overview" : "Mobile preview";
+
+      renderOverview();
+      renderMobilePreview();
+    }
+
+    function openMobilePreview(groupIndex) {
+      state.activeGroup = groupIndex;
+      state.activeSlide = 0;
+      state.isPreviewMode = true;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ========================================================================
+       Pointer / Touch 1:1 Swipe Physics + Click & Double-Tap Detection
+       ======================================================================== */
+    (function initSwipePhysics() {
+      let isPointerDown = false;
+      let startX = 0;
+      let startY = 0;
+      let currentDeltaX = 0;
+      let startTime = 0;
+      let pointerId = null;
+      let lastTapTime = 0;
+
+      el.swipeViewport.addEventListener("pointerdown", (e) => {
+        // Ignore clicks on chevron buttons
+        if (e.target.closest(".swipe-chevron")) return;
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+
+        isPointerDown = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        currentDeltaX = 0;
+        startTime = performance.now();
+
+        el.swipeViewport.classList.add("is-dragging");
+        el.swipeViewport.setPointerCapture(pointerId);
+        updateTrackPosition(false, 0);
+      });
+
+      el.swipeViewport.addEventListener("pointermove", (e) => {
+        if (!isPointerDown || e.pointerId !== pointerId) return;
+
+        let dx = e.clientX - startX;
+
+        // Apply subtle rubber-band edge resistance on first and last slides
+        if (
+          (state.activeSlide === 0 && dx > 0) ||
+          (state.activeSlide === CARDS_PER_GROUP - 1 && dx < 0)
+        ) {
+          dx = dx * 0.28;
+        }
+
+        currentDeltaX = dx;
+        updateTrackPosition(false, dx);
+      });
+
+      function endPointer(e) {
+        if (!isPointerDown || e.pointerId !== pointerId) return;
+        isPointerDown = false;
+        el.swipeViewport.classList.remove("is-dragging");
+
+        try {
+          el.swipeViewport.releasePointerCapture(pointerId);
+        } catch (_) {}
+
+        const rawDx = e.clientX - startX;
+        const rawDy = e.clientY - startY;
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = Math.abs(rawDx) / elapsed; // px per ms
+        const viewportWidth = el.swipeViewport.clientWidth || 375;
+
+        const isTap = Math.abs(rawDx) < 8 && Math.abs(rawDy) < 8;
+
+        if (isTap) {
+          // Snap back cleanly
+          goToSlide(state.activeSlide, true);
+
+          const slotIndex = state.activeGroup * CARDS_PER_GROUP + state.activeSlide;
+          const hasImage = Boolean(state.cards[slotIndex]);
+          const now = performance.now();
+
+          if (!hasImage) {
+            // Clicking an empty slide opens file picker
+            pickSlot(slotIndex);
+          } else if (now - lastTapTime < 300) {
+            // Double-tap / double-click on filled slide likes the post with heart burst
+            state.likes[state.activeGroup] = true;
+            renderEngagement();
+            triggerHeartBurst();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+          return;
+        }
+
+        // Determine if swipe crossed 20% threshold or was a fast flick
+        const threshold = viewportWidth * 0.2;
+        const isFastFlick = velocity > 0.35 && Math.abs(rawDx) > 25;
+
+        if ((rawDx < -threshold || (isFastFlick && rawDx < 0)) && state.activeSlide < CARDS_PER_GROUP - 1) {
+          goToSlide(state.activeSlide + 1, true);
+        } else if ((rawDx > threshold || (isFastFlick && rawDx > 0)) && state.activeSlide > 0) {
+          goToSlide(state.activeSlide - 1, true);
+        } else {
+          goToSlide(state.activeSlide, true);
+        }
+      }
+
+      el.swipeViewport.addEventListener("pointerup", endPointer);
+      el.swipeViewport.addEventListener("pointercancel", endPointer);
+
+      // Drag-and-drop image files directly onto the phone screen
+      el.swipeViewport.addEventListener("dragover", (e) => {
+        e.preventDefault();
+      });
+
+      el.swipeViewport.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const slotIndex = state.activeGroup * CARDS_PER_GROUP + state.activeSlide;
+          const remaining = Array.from({ length: TOTAL_SLOTS - slotIndex }, (_, j) => slotIndex + j);
+          loadFilesIntoSlots(e.dataTransfer.files, remaining);
+        }
+      });
+    })();
+
+    /* ========================================================================
+       Event Listeners
+       ======================================================================== */
+    el.btnBulkUpload.addEventListener("click", () => el.inputBulk.click());
+    el.inputBulk.addEventListener("change", (e) => {
+      const emptySlots = state.cards.map((v, i) => (v ? null : i)).filter((i) => i !== null);
+      loadFilesIntoSlots(e.target.files, emptySlots);
+      e.target.value = "";
+    });
+
+    el.inputSingle.addEventListener("change", (e) => {
+      const slots = Array.from({ length: TOTAL_SLOTS - state.targetSlot }, (_, j) => state.targetSlot + j);
+      loadFilesIntoSlots(e.target.files, slots);
+      e.target.value = "";
+    });
+
+    el.inputGroup.addEventListener("change", (e) => {
+      const start = state.targetGroup * CARDS_PER_GROUP;
+      loadFilesIntoSlots(e.target.files, [start, start + 1, start + 2, start + 3]);
+      e.target.value = "";
+    });
+
+    el.btnUploadActiveGroup.addEventListener("click", () => pickGroup(state.activeGroup));
+
+    el.brandAvatar.addEventListener("click", () => el.inputAvatar.click());
+    el.inputAvatar.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && file.type.startsWith("image/")) {
+        try {
+          state.brandLogoUrl = await readFileAsDataURL(file);
+          renderBrandAvatar();
+        } catch (err) {
+          console.error("Error reading brand logo:", err);
+        }
+      }
+      e.target.value = "";
+    });
+
+    el.aspectRatio.addEventListener("change", (e) => {
+      const val = e.target.value;
+      document.documentElement.style.setProperty("--ratio", val);
+      el.previewRatioBadge.textContent = RATIO_LABELS[val] || val;
+    });
+
+    el.btnToggleMode.addEventListener("click", () => {
+      state.isPreviewMode = !state.isPreviewMode;
+      render();
+    });
+
+    el.btnAppBack.addEventListener("click", () => {
+      state.isPreviewMode = false;
+      render();
+    });
+
+    el.btnPrint.addEventListener("click", () => window.print());
+
+    // Clear All Confirmation Modal
+    const closeConfirmModal = () => el.confirmModal.classList.add("hidden");
+    el.btnClearAll.addEventListener("click", () => el.confirmModal.classList.remove("hidden"));
+    el.btnCancelClear.addEventListener("click", closeConfirmModal);
+    el.confirmModal.addEventListener("click", (e) => {
+      if (e.target === el.confirmModal) closeConfirmModal();
+    });
+    el.btnConfirmClear.addEventListener("click", () => {
+      state.cards.fill(null);
+      closeConfirmModal();
+      render();
+    });
+
+    // Mobile Preview Chevrons & Keyboard Navigation
+    el.btnSwipePrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(state.activeSlide - 1, true);
+    });
+
+    el.btnSwipeNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(state.activeSlide + 1, true);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!state.isPreviewMode) return;
+      if (document.activeElement && document.activeElement.isContentEditable) return;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToSlide(state.activeSlide - 1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goToSlide(state.activeSlide + 1, true);
+      }
+    });
+
+    // Brand Name & Caption Sync
+    el.brandName.addEventListener("input", () => {
+      const text = el.brandName.textContent.trim();
+      state.brandName = text || "Your brand";
+      el.captionHandle.textContent = formatHandle(state.brandName);
+      if (!state.brandLogoUrl) renderBrandAvatar();
+    });
+
+    el.socialCaption.addEventListener("input", () => {
+      state.captions[state.activeGroup] = el.socialCaption.textContent;
+    });
+
+    // Like & Bookmark Toggles
+    el.btnLike.addEventListener("click", () => {
+      state.likes[state.activeGroup] = !state.likes[state.activeGroup];
+      renderEngagement();
+    });
+
+    el.btnBookmark.addEventListener("click", () => {
+      state.bookmarks[state.activeGroup] = !state.bookmarks[state.activeGroup];
+      renderEngagement();
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
